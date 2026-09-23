@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datos en limpio</title>
+<style>
+  :root{
+    --bg:#ECEFE7;
+    --surface:#F8FAF4;
+    --surface-2:#E1E7D9;
+    --ink:#1E2A22;
+    --ink-muted:#54614F;
+    --accent:#1F5C4C;
+    --accent-soft:#D9E7DE;
+    --warn:#A9702F;
+    --warn-soft:#F1E3C8;
+    --danger:#96402B;
+    --danger-soft:#F2DDD4;
+    --good:#4C7A3E;
+    --good-soft:#DFEAD6;
+    --border:#CBD3C0;
+    --shadow: 0 1px 0 rgba(30,42,34,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141A15;
+      --surface:#1B2219;
+      --surface-2:#232B1F;
+      --ink:#E7ECE2;
+      --ink-muted:#A8B39F;
+      --accent:#6FCDA9;
+      --accent-soft:#1F3A2E;
+      --warn:#E0AC5C;
+      --warn-soft:#3A2E18;
+      --danger:#E2836A;
+      --danger-soft:#3A2019;
+      --good:#9CC172;
+      --good-soft:#243A1B;
+      --border:#34402E;
+      --shadow: 0 1px 0 rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141A15;
+    --surface:#1B2219;
+    --surface-2:#232B1F;
+    --ink:#E7ECE2;
+    --ink-muted:#A8B39F;
+    --accent:#6FCDA9;
+    --accent-soft:#1F3A2E;
+    --warn:#E0AC5C;
+    --warn-soft:#3A2E18;
+    --danger:#E2836A;
+    --danger-soft:#3A2019;
+    --good:#9CC172;
+    --good-soft:#243A1B;
+    --border:#34402E;
+    --shadow: 0 1px 0 rgba(0,0,0,.4);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Source Serif 4", Georgia, "Times New Roman", serif;
+    padding:0 16px;
+    padding-block: 28px 64px;
+    line-height:1.6;
+  }
+  .wrap{ max-width:760px; margin:0 auto; }
+
+  h1,h2,h3{ font-family:"Fraunces", Georgia, serif; text-wrap:balance; color:var(--ink); margin:0; }
+  .mono, .tag, .stat b, table, .leader b, code { font-family:"IBM Plex Mono", "Courier New", monospace; font-variant-numeric: tabular-nums; }
+  code{ font-size:.92em; background:var(--surface-2); border-radius:3px; padding:1px 4px; }
+
+  header.cover{
+    border-bottom:2px solid var(--ink);
+    padding-bottom:22px;
+    margin-bottom:28px;
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+  h1.title{ font-size:clamp(28px,6vw,40px); font-weight:600; line-height:1.1; }
+  .subtitle{ margin-top:10px; color:var(--ink-muted); font-size:16px; max-width:60ch; }
+
+  .stats{
+    display:flex; flex-wrap:wrap; gap:18px 28px;
+    margin-top:22px;
+    padding-top:16px;
+    border-top:1px dashed var(--border);
+  }
+  .stat{ min-width:100px; }
+  .stat span{ display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-muted); margin-bottom:3px;}
+  .stat b{ font-size:20px; color:var(--ink); font-weight:500; }
+
+  nav.toc{
+    display:flex; flex-wrap:wrap; gap:8px 18px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:12px 16px;
+    margin-bottom:36px;
+    font-size:13px;
+  }
+  nav.toc a{ color:var(--accent); text-decoration:none; }
+  nav.toc a:hover{ text-decoration:underline; }
+  nav.toc a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:2px; }
+  nav.toc span.n{ color:var(--ink-muted); margin-right:4px; }
+
+  section{ margin-bottom:44px; }
+  section > .head{
+    display:flex; align-items:baseline; gap:12px;
+    margin-bottom:6px;
+  }
+  section > .head .num{
+    font-family:"IBM Plex Mono", monospace;
+    background:var(--accent);
+    color:var(--surface);
+    font-size:13px;
+    border-radius:4px;
+    padding:2px 7px;
+    flex-shrink:0;
+  }
+  section > .head h2{ font-size:22px; font-weight:600; }
+  section > p.lede{ color:var(--ink-muted); margin:8px 0 20px; max-width:64ch; }
+
+  h3.sub{ font-size:16px; font-weight:600; margin:28px 0 10px; color:var(--ink); }
+  p{ margin:0 0 14px; max-width:66ch; }
+
+  .finding{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-left:4px solid var(--ink-muted);
+    border-radius:4px;
+    padding:16px 18px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+  }
+  .finding.good{ border-left-color:var(--good); }
+  .finding.warn{ border-left-color:var(--warn); }
+  .finding.danger{ border-left-color:var(--danger); }
+
+  .finding .fhead{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:12px; margin-bottom:10px;
+  }
+  .finding .fhead h4{
+    font-family:"Fraunces", serif; font-weight:600; font-size:16px; margin:0;
+    color:var(--ink);
+  }
+  .tag{
+    font-size:11px; letter-spacing:.03em;
+    border-radius:999px; padding:3px 9px;
+    white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .tag.good{ background:var(--good-soft); color:var(--good); }
+  .tag.warn{ background:var(--warn-soft); color:var(--warn); }
+  .tag.danger{ background:var(--danger-soft); color:var(--danger); }
+  .tag.neutral{ background:var(--surface-2); color:var(--ink-muted); }
+
+  .finding dl{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0 0 10px; font-size:14px; }
+  .finding dl dt{ color:var(--ink-muted); font-family:"IBM Plex Mono",monospace; font-size:11px; text-transform:uppercase; letter-spacing:.04em; padding-top:2px;}
+  .finding dl dd{ margin:0; }
+  .finding p.decision{
+    margin:10px 0 0; padding-top:10px; border-top:1px dashed var(--border);
+    font-size:14.5px;
+  }
+  .finding p.decision b{ font-family:inherit; font-weight:600; color:var(--ink); }
+
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .tbl-wrap{ overflow-x:auto; margin:14px 0 22px; border:1px solid var(--border); border-radius:4px; }
+  th,td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  th{ background:var(--surface-2); font-family:"IBM Plex Mono",monospace; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-muted); font-weight:500; }
+  tr:last-child td{ border-bottom:none; }
+  td.num{ text-align:right; }
+  td.hl{ color:var(--danger); }
+
+  .leader{
+    display:flex; justify-content:space-between; gap:12px;
+    padding:7px 0; border-bottom:1px dotted var(--border); font-size:14.5px;
+  }
+  .leader:last-child{ border-bottom:none; }
+  .leader b{ font-weight:500; }
+
+  .callout{
+    background:var(--accent-soft);
+    border-radius:6px;
+    padding:14px 18px;
+    font-size:14.5px;
+    margin:18px 0;
+  }
+  .callout b{ color:var(--accent); font-weight:600; }
+  .callout p:last-child{ margin-bottom:0; }
+
+  .bar{
+    display:grid; grid-template-columns:78px 1fr 92px; align-items:center; gap:10px;
+    font-family:"IBM Plex Mono",monospace; font-size:12px; font-variant-numeric:tabular-nums;
+    padding:4px 0;
+  }
+  .bar .track{ background:var(--surface-2); border-radius:2px; height:14px; overflow:hidden; }
+  .bar .fill{ background:var(--danger); height:100%; display:block; min-width:3px; }
+  .bar.low .fill{ background:var(--good); }
+  .bar .val{ text-align:right; color:var(--ink-muted); }
+
+  footer{
+    margin-top:56px; padding-top:20px; border-top:1px solid var(--border);
+    font-size:13px; color:var(--ink-muted);
+  }
+
+  @media (max-width:520px){
+    .finding dl{ grid-template-columns:1fr; }
+    .finding dl dt{ margin-top:6px; }
+    .bar{ grid-template-columns:64px 1fr 76px; }
+  }
+</style>
+
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <div class="eyebrow">Retail Sales Analysis · Notebook 02</div>
+    <h1 class="title">Datos en limpio</h1>
+    <p class="subtitle">Cómo se aplicaron, una por una, las decisiones del notebook 01: qué se corrigió, qué se recuperó, qué se dejó como estaba y por qué el orden de los pasos cambió el resultado final.</p>
+    <div class="stats">
+      <div class="stat"><span>Filas</span><b>18.045 → 18.000</b></div>
+      <div class="stat"><span>Huecos rellenados</span><b>605</b></div>
+      <div class="stat"><span>Valores corregidos</span><b>13</b></div>
+      <div class="stat"><span>Filas marcadas</span><b>112</b></div>
+      <div class="stat"><span>Comprobaciones</span><b>27 / 27</b></div>
+      <div class="stat"><span>Archivo final</span><b>1,03 MB</b></div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#p1"><span class="n">1.</span>Punto de partida</a>
+    <a href="#p2"><span class="n">2.</span>Tipos de columnas</a>
+    <a href="#p3"><span class="n">3.</span>Etiquetas unificadas</a>
+    <a href="#p4"><span class="n">4.</span>Huecos</a>
+    <a href="#p5"><span class="n">5.</span>Valores imposibles</a>
+    <a href="#p6"><span class="n">6.</span>La marca de fiabilidad</a>
+    <a href="#p7"><span class="n">7.</span>Validación</a>
+    <a href="#p8"><span class="n">8.</span>El archivo limpio</a>
+    <a href="#p9"><span class="n">9.</span>Conclusiones</a>
+  </nav>
+
+  <section id="p1">
+    <div class="head"><span class="num">1</span><h2>Punto de partida</h2></div>
+    <p class="lede">El notebook 01 encontró los problemas. Este decide qué hacer con cada uno y lo hace. La secuencia importa: varios pasos solo funcionan si el anterior se ha ejecutado antes.</p>
+
+    <p>Todo arranca desde el archivo original de Kaggle, no desde nada que produjera el notebook anterior. Ningún número hallado en la auditoría se copió dentro del código: solo se copió el razonamiento. Si mañana el dataset se actualiza, el mismo código produce la misma tabla limpia o falla a la vista, en lugar de aplicar correcciones en silencio a filas que ya no están donde estaban.</p>
+
+    <div class="finding good">
+      <div class="fhead"><h4>45 filas eran copias exactas de otra fila</h4><span class="tag good">18.045 → 18.000</span></div>
+      <dl>
+        <dt>Por qué</dt><dd>Coinciden en las 36 columnas, incluido el identificador de transacción. Una segunda venta real llevaría su propio identificador, así que son copias del registro, no clientes que repiten.</dd>
+        <dt>Efecto de dejarlas</dt><dd>Inflan los ingresos totales y la frecuencia de compra de los clientes afectados.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> se eliminan antes que cualquier otra cosa. A partir de aquí, el identificador de transacción es único en las 18.000 filas.</p>
+    </div>
+  </section>
+
+  <section id="p2">
+    <div class="head"><span class="num">2</span><h2>Tipos de columnas</h2></div>
+    <p class="lede">Un archivo CSV no guarda tipos: entrega todo como texto y quien lo lee adivina. Dos de esas adivinanzas escondían un fallo con consecuencias reales.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Columna</th><th>Antes</th><th>Después</th></tr>
+        <tr><td>Order_Date</td><td>texto</td><td>fecha</td></tr>
+        <tr><td>Order_Time</td><td>texto</td><td>texto (validado)</td></tr>
+        <tr><td>Return_Flag</td><td>texto "Yes" / "No"</td><td>verdadero / falso</td></tr>
+        <tr><td>Order_Year</td><td>entero</td><td>eliminada</td></tr>
+      </table>
+    </div>
+
+    <div class="finding danger">
+      <div class="fhead"><h4>La columna de devoluciones contaba al revés</h4><span class="tag danger">fallo silencioso</span></div>
+      <dl>
+        <dt>El problema</dt><dd>Guardada como texto, sus valores son las palabras "Yes" y "No". En Python cualquier texto no vacío cuenta como verdadero, así que filtrar por esa columna devolvía también las ventas <i>no</i> devueltas.</dd>
+        <dt>La señal</dt><dd>Ninguna. El filtro no da error: devuelve 18.000 filas en vez de 1.873 y sigue adelante.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> se convierte a verdadero/falso comprobando antes qué valores existen, para que una ortografía inesperada no se transforme en un hueco. Resultado: 1.873 devoluciones, el 10,4% de las ventas.</p>
+    </div>
+
+    <div class="finding good">
+      <div class="fhead"><h4>Order_Year sobraba, pero se comprobó antes de borrarla</h4><span class="tag good">0 discrepancias</span></div>
+      <dl>
+        <dt>La tentación</dt><dd>El año ya está dentro de la fecha del pedido, así que la columna es redundante y se puede borrar sin más.</dd>
+        <dt>Lo que aporta primero</dt><dd>Dos columnas que deberían decir lo mismo son una prueba de coherencia gratuita. Si no coincidieran, una de las dos estaría mal y habría un problema nuevo que la auditoría no vio.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> coinciden en las 18.000 filas, así que se elimina. Borrar primero y comprobar después habría destruido la prueba sin llegar a leerla.</p>
+    </div>
+  </section>
+
+  <section id="p3">
+    <div class="head"><span class="num">3</span><h2>Etiquetas unificadas</h2></div>
+    <p class="lede">Seis columnas tenían la misma categoría escrita de varias formas. Cada variante parte una categoría real en dos en cualquier agrupación y duplica barras en cualquier gráfico.</p>
+
+    <p>La regla mantiene separadas dos preguntas. <b>Quién pertenece al mismo grupo</b> lo decide una clave de comparación que pasa el texto a minúsculas y descarta todo lo que no sea letra o número, lo que también junta <code>DebitCard</code> con <code>Debit Card</code>, donde la diferencia es un espacio. <b>Qué ortografía sobrevive</b> lo decide la frecuencia, así que la etiqueta que queda siempre es una que ya existía en los datos.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Columna</th><th>Se sustituye</th><th>Por</th><th>Filas</th></tr>
+        <tr><td>Payment_Method</td><td>credit card</td><td>Credit Card</td><td class="num">79</td></tr>
+        <tr><td>Payment_Method</td><td>DebitCard</td><td>Debit Card</td><td class="num">66</td></tr>
+        <tr><td>Payment_Method</td><td>paypal</td><td>PayPal</td><td class="num">23</td></tr>
+        <tr><td>Payment_Method</td><td>Bank transfer</td><td>Bank Transfer</td><td class="num">22</td></tr>
+        <tr><td>Product_Category</td><td>electronics</td><td>Electronics</td><td class="num">67</td></tr>
+        <tr><td>Product_Category</td><td>FURNITURE</td><td>Furniture</td><td class="num">32</td></tr>
+        <tr><td>Product_Category</td><td>Office supplies</td><td>Office Supplies</td><td class="num">31</td></tr>
+        <tr><td>Customer_Gender</td><td>male</td><td>Male</td><td class="num">77</td></tr>
+        <tr><td>Customer_Gender</td><td>FEMALE</td><td>Female</td><td class="num">74</td></tr>
+        <tr><td>Customer_Gender</td><td>Non Binary</td><td>Non-binary</td><td class="num">8</td></tr>
+        <tr><td>Order_Status</td><td>completed</td><td>Completed</td><td class="num">100</td></tr>
+        <tr><td>Order_Status</td><td>SHIPPED</td><td>Shipped</td><td class="num">14</td></tr>
+        <tr><td>Order_Status</td><td>processing</td><td>Processing</td><td class="num">8</td></tr>
+        <tr><td>City</td><td>LOS ANGELES</td><td>Los Angeles</td><td class="num">16</td></tr>
+        <tr><td>City</td><td>munich</td><td>Munich</td><td class="num">4</td></tr>
+        <tr><td>Region</td><td>North East</td><td>Northeast</td><td class="num">16</td></tr>
+        <tr><td>Region</td><td>British columbia</td><td>British Columbia</td><td class="num">6</td></tr>
+      </table>
+    </div>
+
+    <div class="finding danger">
+      <div class="fhead"><h4>El atajo evidente rompe los datos en dos sitios</h4><span class="tag danger">descartado</span></div>
+      <dl>
+        <dt>El atajo</dt><dd>Pasar todas las categorías a Mayúscula Inicial automáticamente y dar el problema por resuelto.</dd>
+        <dt>Fallo 1</dt><dd>Destruye ortografías correctas: <code>PayPal</code> se convierte en <code>Paypal</code>. Son 2.793 filas correctas dañadas para arreglar 23 equivocadas, y la marca aparece mal escrita en todos los gráficos de métodos de pago.</dd>
+        <dt>Fallo 2</dt><dd>Normaliza, pero no fusiona. <code>North East</code> y <code>Northeast</code> siguen siendo dos regiones distintas después de aplicarlo, porque esa diferencia nunca fue de mayúsculas. Lo mismo con <code>DebitCard</code> y <code>Non Binary</code>.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> se descarta. La clave de comparación resuelve los espacios y los guiones; la frecuencia elige el ganador. 17 sustituciones sobre 643 filas, y ninguna variante pendiente después.</p>
+    </div>
+
+    <div class="callout"><b>Un espacio invisible se arregló solo:</b> antes de nada se recortaron los espacios sobrantes de todas las columnas de texto. Eso corrigió 14 filas donde la ciudad era <code>" New York "</code>, sin necesidad de inventar una regla de sustitución para ellas.</div>
+  </section>
+
+  <section id="p4">
+    <div class="head"><span class="num">4</span><h2>Huecos: recuperar, etiquetar o dejar</h2></div>
+    <p class="lede">Un valor que falta puede estar escrito en otra fila, puede significar algo por sí mismo, o puede ser simplemente desconocido. Cada caso pide una respuesta distinta.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Columna</th><th>Huecos</th><th>Qué se hizo</th><th>Quedan</th></tr>
+        <tr><td>Product_Name</td><td class="num">144</td><td>Recuperado por Product_ID</td><td class="num">0</td></tr>
+        <tr><td>Customer_Gender</td><td class="num">162</td><td>Recuperado por Customer_ID</td><td class="num">6</td></tr>
+        <tr><td>Customer_Name</td><td class="num">108</td><td>Recuperado por Customer_ID</td><td class="num">6</td></tr>
+        <tr><td>Customer_Age</td><td class="num">220</td><td>Recuperado por Customer_ID (ver paso 5)</td><td class="num">17</td></tr>
+        <tr><td>Promotion_Code</td><td class="num">9.712</td><td>Etiquetado <code>NO_CODE</code></td><td class="num">0</td></tr>
+        <tr><td>Payment_Method</td><td class="num">144</td><td>Etiquetado <code>Unknown</code></td><td class="num">0</td></tr>
+        <tr><td>Return_Reason</td><td class="num">16.127</td><td>Se deja vacío (no hubo devolución)</td><td class="num">16.127</td></tr>
+        <tr><td>Customer_Rating</td><td class="num">3.430</td><td>Se deja vacío</td><td class="num">3.430</td></tr>
+        <tr><td>Inventory_Level</td><td class="num">198</td><td>Se deja vacío</td><td class="num">198</td></tr>
+        <tr><td>Delivery_Days</td><td class="num">162</td><td>Se deja vacío</td><td class="num">162</td></tr>
+      </table>
+    </div>
+
+    <div class="finding good">
+      <div class="fhead"><h4>Rellenar desde un identificador exige una condición previa</h4><span class="tag good">605 huecos rellenados</span></div>
+      <dl>
+        <dt>La idea</dt><dd>Si a un producto le falta el nombre en una fila, las demás filas con su mismo código de producto lo tienen. Se copia de ahí.</dd>
+        <dt>La condición</dt><dd>Cada identificador debe apuntar a un único valor. Si un código apareciera con dos nombres distintos, el rellenado elegiría uno al azar: eso es inventar el dato, no recuperarlo, y además sin que nada falle.</dd>
+        <dt>Comprobado</dt><dd>Se probaron seis parejas de identificador y atributo. Las seis cumplen la condición. El mismo filtro descarta <code>Inventory_Level</code> (los 28 productos tienen varios valores, porque el stock cambia con el tiempo) y <code>Customer_Rating</code> (2.847 clientes valoran distinto en cada compra).</dd>
+      </dl>
+      <p class="decision"><b>Resultado:</b> 144 nombres de producto, 102 nombres de cliente, 156 géneros y 203 edades. Los pocos que quedan son de clientes que aparecen una sola vez y es justo esa fila la que tiene el hueco: no hay de dónde copiar.</p>
+    </div>
+
+    <div class="finding warn">
+      <div class="fhead"><h4>El código de promoción vacío no significa "sin promoción"</h4><span class="tag warn">9.712 filas</span></div>
+      <dl>
+        <dt>Lo comprobado en el notebook 01</dt><dd>Esas ventas tienen descuento con la misma frecuencia que las demás, así que no se puede afirmar que no llevaran promoción.</dd>
+        <dt>Por qué no se deja vacío</dt><dd>Un valor ausente desaparece de los recuentos y de las agrupaciones, tanto en Python como en SQL. Esas 9.712 ventas se evaporarían de cualquier análisis por código promocional.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> etiqueta <code>NO_CODE</code>, que dice exactamente lo que se sabe (no se registró ningún código) y nada más.</p>
+    </div>
+
+    <div class="finding warn">
+      <div class="fhead"><h4>Las valoraciones que faltan se quedan vacías</h4><span class="tag warn">3.430 filas · 19%</span></div>
+      <dl>
+        <dt>Rellenar con 0</dt><dd>El 0 está fuera de la escala, que va de 1 a 5. No es una valoración pésima: es una valoración que no existe. Hunde todas las medias.</dd>
+        <dt>Rellenar con la media</dt><dd>Es peor porque no se nota. La media global no se mueve, así que nada parece roto, pero una quinta parte de la columna pasa a ser idéntica al promedio. Eso aplana la variación real y debilita cualquier relación que se mida después, como si los clientes que puntúan bajo devuelven más.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> se quedan vacías. Las herramientas de análisis ya ignoran los huecos al calcular medias, agrupaciones y correlaciones, así que dejarlo así no cuesta nada.</p>
+    </div>
+  </section>
+
+  <section id="p5">
+    <div class="head"><span class="num">5</span><h2>Valores imposibles</h2></div>
+    <p class="lede">Cantidades negativas, un descuento del 110% y edades de 4 o 112 años. En todos los casos el resto de la fila permite reconstruir el valor correcto, siempre que la fila sea coherente consigo misma.</p>
+
+    <div class="finding good">
+      <div class="fhead"><h4>8 cantidades reconstruidas, con una condición de aceptación</h4><span class="tag good">8 de 8</span></div>
+      <dl>
+        <dt>Método</dt><dd>Se despeja la cantidad de la fórmula del importe: importe dividido entre precio unitario por descuento.</dd>
+        <dt>El riesgo</dt><dd>La división devuelve decimales. Un <code>3,0000001</code> es ruido de cálculo y la cantidad real es 3. Un <code>2,7</code> significa que los cuatro números de la fila no encajan entre sí, y no se sabe cuál de ellos es el equivocado: redondear elegiría un culpable al azar y dejaría la fila incumpliendo su propia fórmula, ya sin parecer sospechosa.</dd>
+        <dt>Resultado</dt><dd>Las 8 cantidades caen a menos de dos diezmilésimas de un número entero. No es "casi entero": es ruido de coma flotante.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> se aceptan las 8. Si alguna hubiera salido en 2,7 se habría quedado intacta y marcada como no fiable en el paso siguiente.</p>
+    </div>
+
+    <div class="finding good">
+      <div class="fhead"><h4>Un descuento del 110% era en realidad un 15%</h4><span class="tag good">1 fila</span></div>
+      <dl>
+        <dt>Método</dt><dd>El mismo despeje, ahora sobre el descuento. El importe cobrado corresponde a un 15,0017%.</dd>
+        <dt>Condición</dt><dd>Solo se acepta si el resultado cae dentro del rango que un descuento puede ocupar. Un descuento "recuperado" del 250% no valdría más que el original.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> corregido a 15%.</p>
+    </div>
+
+    <div class="finding good">
+      <div class="fhead"><h4>La edad: cuatro errores bloqueaban 203 recuperaciones</h4><span class="tag good">hallazgo nuevo</span></div>
+      <dl>
+        <dt>Lo que se creía</dt><dd>El notebook 01 dio los 216 huecos de edad por irrecuperables.</dd>
+        <dt>Lo que resultó</dt><dd>La edad es constante por cliente en este dataset: 4.861 de 4.865 clientes tienen una sola edad. Los cuatro restantes son exactamente los que tenían un valor corrupto (4, 15, 99 y 112 años), y esa contradicción era lo que impedía rellenar la columna entera.</dd>
+        <dt>Cómo se resolvieron</dt><dd>Por mayoría dentro de las filas del propio cliente, no por un umbral de plausibilidad. Un umbral es un número inventado que rechazaría a un cliente real de 95 años; una contradicción del cliente consigo mismo es una prueba. Los cuatro casos tenían mayoría clara, sin empates.</dd>
+      </dl>
+      <p class="decision"><b>Resultado:</b> borrados esos cuatro valores, se rellenan 203 de los 220 huecos. El rango de edades pasa de 4–112 a 18–75.</p>
+    </div>
+
+    <div class="callout"><b>Por qué importa el orden:</b> corregir los errores <i>antes</i> de rellenar los huecos no es cuestión de limpieza mental. Al revés, la comprobación de coherencia habría visto dos edades para el mismo cliente y se habría negado a rellenar, y 203 datos recuperables se habrían quedado vacíos para siempre.</div>
+  </section>
+
+  <section id="p6">
+    <div class="head"><span class="num">6</span><h2>La marca de fiabilidad</h2></div>
+    <p class="lede">112 filas tienen un importe o un beneficio que no cuadra con su propia fórmula. Ninguna se borra: se marcan, y cada análisis decide si las usa.</p>
+
+    <h3 class="sub">Primero, cuánta diferencia es un error</h3>
+    <p>Los importes vienen redondeados a dos decimales, así que exigir igualdad exacta marca como corruptas miles de filas cuyo único defecto es un céntimo de redondeo. Estas son las filas que fallan según la tolerancia que se aplique:</p>
+
+    <div class="bar"><span>exacta</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">12.358</span></div>
+    <div class="bar"><span>0,01</span><span class="track"><span class="fill" style="width:19%"></span></span><span class="val">2.376</span></div>
+    <div class="bar"><span>0,02</span><span class="track"><span class="fill" style="width:5%"></span></span><span class="val">607</span></div>
+    <div class="bar low"><span>0,05</span><span class="track"><span class="fill" style="width:0.6%"></span></span><span class="val">74</span></div>
+    <div class="bar low"><span>1,00</span><span class="track"><span class="fill" style="width:0.55%"></span></span><span class="val">68</span></div>
+
+    <p style="margin-top:14px">El número se desploma entre la igualdad exacta y dos céntimos, y a partir de cinco céntimos deja de moverse. Lo que queda es un núcleo de filas equivocadas por mucho. La tolerancia elegida es una unidad monetaria completa: muy por encima de cualquier redondeo y muy por debajo del tamaño de los errores reales.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Comprobación</th><th>Filas</th></tr>
+        <tr><td>El importe no cuadra con cantidad, precio y descuento</td><td class="num">68</td></tr>
+        <tr><td>El beneficio no cuadra con importe menos coste</td><td class="num">107</td></tr>
+        <tr><td>Fallan las dos</td><td class="num">63</td></tr>
+        <tr><td><b>Total marcadas como no fiables</b></td><td class="num"><b>112 (0,62%)</b></td></tr>
+      </table>
+    </div>
+
+    <div class="finding warn">
+      <div class="fhead"><h4>Borrarlas era lo más simple y lo equivocado</h4><span class="tag warn">6 clientes en juego</span></div>
+      <dl>
+        <dt>El coste de borrar</dt><dd>Seis clientes aparecen en todo el dataset una sola vez, y esa única aparición es una de las 112. Eliminarlas los borraría por completo de cualquier análisis de frecuencia o segmentación, por culpa de un importe dudoso.</dd>
+        <dt>Lo que está en juego</dt><dd>47.108 de 8.234.091 en ingresos, un 0,57% del total.</dd>
+      </dl>
+      <p class="decision"><b>Decisión:</b> se añade la columna <code>is_reliable</code>. Los cálculos de ingresos y beneficio excluyen esas filas; los recuentos de clientes, el catálogo de productos y la geografía siguen usando la tabla completa.</p>
+    </div>
+
+    <div class="callout"><b>El notebook 01 predijo 121 filas y salieron 112.</b> Las nueve que faltan son exactamente las reparadas en el paso anterior: ocho cantidades y un descuento que antes rompían la fórmula del importe y ahora la cumplen. Los dos informes cuentan la misma historia.</div>
+  </section>
+
+  <section id="p7">
+    <div class="head"><span class="num">7</span><h2>Validación</h2></div>
+    <p class="lede">27 comprobaciones sobre el resultado final, todas en verde. Lo interesante no es el número, sino cómo están escritas.</p>
+
+    <p>Una validación no comprueba que todo esté perfecto: comprueba que la realidad coincide con lo que se decidió. Quedan 17 edades, 6 nombres y 6 géneros vacíos a propósito, y 112 filas incumplen sus fórmulas también a propósito. Una comprobación que exigiera cero de cualquier cosa se pondría en rojo por hacer lo correcto.</p>
+
+    <p>Por eso cada una está escrita como la <b>regla</b> que hay detrás de la decisión, y no como el número que salió esta vez. Así siguen teniendo sentido si el dataset cambia.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>En vez de</th><th>Se comprueba</th></tr>
+        <tr><td>La edad no tiene huecos</td><td>Cada hueco de edad es de un cliente sin edad en ninguna de sus filas</td></tr>
+        <tr><td>Los importes cuadran</td><td>Cuadran las filas marcadas como fiables</td></tr>
+        <tr><td>Return_Reason está vacío 16.127 veces</td><td>Está vacío exactamente cuando no hubo devolución</td></tr>
+        <tr><td>Hay 18.000 filas</td><td>No se perdió ninguna fila, ni ningún cliente, ni ningún producto</td></tr>
+      </table>
+    </div>
+
+    <h3 class="sub">Lo que cubren las 27</h3>
+    <div class="leader"><span>Nada se perdió por el camino (filas, clientes, productos, duplicados)</span><b>5</b></div>
+    <div class="leader"><span>Tipos correctos y columna redundante eliminada</span><b>4</b></div>
+    <div class="leader"><span>Huecos: solo quedan los justificados</span><b>7</b></div>
+    <div class="leader"><span>Categorías sin variantes ni espacios sobrantes</span><b>2</b></div>
+    <div class="leader"><span>Ningún valor imposible (cantidad, descuento, edad, valoración, plazo, fecha)</span><b>6</b></div>
+    <div class="leader"><span>Coherencia de los importes en las filas fiables</span><b>3</b></div>
+  </section>
+
+  <section id="p8">
+    <div class="head"><span class="num">8</span><h2>El archivo limpio</h2></div>
+    <p class="lede">La tabla final se guarda dos veces, y la diferencia entre los dos formatos no es el tamaño.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>Formato</th><th>Tamaño</th><th>Qué devuelve al volver a leerlo</th></tr>
+        <tr><td>sales_clean.parquet</td><td class="num">1,03 MB</td><td>La tabla exactamente como se construyó</td></tr>
+        <tr><td>sales_clean.csv</td><td class="num">5,07 MB</td><td class="hl">Las fechas vuelven como texto</td></tr>
+      </table>
+    </div>
+
+    <p>El Parquet es el archivo de trabajo que leerán los siguientes notebooks. El CSV está para abrirlo en una hoja de cálculo o adjuntarlo en un correo. Su pérdida es silenciosa: una fecha convertida en texto se ve igual, se ordena igual e imprime igual, y solo falla cuando se le pregunta algo que únicamente una fecha sabe responder, como en qué mes cayó cada venta.</p>
+
+    <div class="callout"><b>Un efecto secundario útil:</b> convertir las columnas de categorías a su tipo propio, una vez unificadas las etiquetas, reduce la memoria que ocupa la tabla de 8,2 a 3,3 MB. Ese paso tenía que ir al final: hacerlo antes habría creado categorías separadas para <code>Furniture</code> y <code>FURNITURE</code>.</div>
+  </section>
+
+  <section id="p9">
+    <div class="head"><span class="num">9</span><h2>Conclusiones</h2></div>
+    <p class="lede">El dataset entra con 18.045 filas y sale con 18.000 filas tipadas, con las categorías unificadas, los huecos recuperables rellenados y las dudas marcadas en lugar de escondidas.</p>
+
+    <div class="leader"><span>Duplicados exactos eliminados</span><b>45 filas</b></div>
+    <div class="leader"><span>Ortografías fusionadas</span><b>17 sobre 643 filas</b></div>
+    <div class="leader"><span>Huecos rellenados desde un identificador</span><b>605</b></div>
+    <div class="leader"><span>Huecos etiquetados (NO_CODE / Unknown)</span><b>9.856</b></div>
+    <div class="leader"><span>Valores imposibles reconstruidos</span><b>13</b></div>
+    <div class="leader"><span>Filas marcadas como no fiables</span><b>112 (0,62%)</b></div>
+    <div class="leader"><span>Huecos mantenidos a propósito</span><b>19.946</b></div>
+    <div class="leader"><span>Comprobaciones superadas</span><b>27 de 27</b></div>
+
+    <h3 class="sub">Las tres decisiones que más pesan</h3>
+    <p><b>Marcar en lugar de borrar.</b> Las 112 filas dudosas siguen en la tabla porque seis clientes desaparecerían con ellas. Una columna de fiabilidad deja que cada análisis elija, en vez de imponer la elección a todos.</p>
+    <p><b>Elegir la etiqueta ganadora por frecuencia.</b> Mantiene siempre una ortografía que existe en los datos y no daña 2.793 filas correctas para arreglar 23.</p>
+    <p><b>Reparar antes de rellenar.</b> Es lo que convirtió 216 edades dadas por perdidas en 203 recuperadas. El orden de los pasos no fue una cuestión de orden, sino de cuánto se podía salvar.</p>
+
+    <div class="callout"><b>Siguiente paso:</b> el notebook 03 abre el análisis exploratorio leyendo el archivo Parquet y usando la marca de fiabilidad en cualquier cifra que hable de dinero.</div>
+  </section>
+
+  <footer>
+    Retail Sales Analysis · Proyecto de portfolio · Notebook 02 — Data Cleaning<br>
+    Dataset: <span class="mono">danielsowah123/retail-sales-dataset</span> (Kaggle) · Tabla final: <span class="mono">18.000 × 36</span>
+  </footer>
+
+</div>
+</body>
+</html>

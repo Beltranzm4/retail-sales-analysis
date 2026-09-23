@@ -4,6 +4,7 @@ End-to-end analysis of a retail transactions dataset: data quality audit, SQL-dr
 business analytics (DuckDB), customer segmentation and predictive modeling.
 
 > **Status:** work in progress. Project scope is being defined after the initial data exploration.
+> > **Status:** en progreso. El objetivo se definirá tras la exploración inical (Notebook_03)
 
 ## Dataset
 

@@ -237,7 +237,7 @@
       <div class="stat"><span>Huecos rellenados</span><b>605</b></div>
       <div class="stat"><span>Valores corregidos</span><b>13</b></div>
       <div class="stat"><span>Filas marcadas</span><b>112</b></div>
-      <div class="stat"><span>Comprobaciones</span><b>27 / 27</b></div>
+      <div class="stat"><span>Comprobaciones</span><b>28 / 28</b></div>
       <div class="stat"><span>Archivo final</span><b>1,03 MB</b></div>
     </div>
   </header>
@@ -339,7 +339,7 @@
         <dt>Fallo 1</dt><dd>Destruye ortografías correctas: <code>PayPal</code> se convierte en <code>Paypal</code>. Son 2.793 filas correctas dañadas para arreglar 23 equivocadas, y la marca aparece mal escrita en todos los gráficos de métodos de pago.</dd>
         <dt>Fallo 2</dt><dd>Normaliza, pero no fusiona. <code>North East</code> y <code>Northeast</code> siguen siendo dos regiones distintas después de aplicarlo, porque esa diferencia nunca fue de mayúsculas. Lo mismo con <code>DebitCard</code> y <code>Non Binary</code>.</dd>
       </dl>
-      <p class="decision"><b>Decisión:</b> se descarta. La clave de comparación resuelve los espacios y los guiones; la frecuencia elige el ganador. 17 sustituciones sobre 643 filas, y ninguna variante pendiente después.</p>
+      <p class="decision"><b>Decisión:</b> se descarta. La clave de comparación resuelve los espacios y los guiones; la frecuencia elige el ganador. 17 sustituciones sobre 643 filas. Quedaba una abreviatura que la clave no puede unir: 4 filas de la tienda de Colonia decían <code>NRW</code> y toman la etiqueta del resto de su tienda, <code>North Rhine-Westphalia</code>.</p>
     </div>
 
     <div class="callout"><b>Un espacio invisible se arregló solo:</b> antes de nada se recortaron los espacios sobrantes de todas las columnas de texto. Eso corrigió 14 filas donde la ciudad era <code>" New York "</code>, sin necesidad de inventar una regla de sustitución para ellas.</div>
@@ -469,7 +469,7 @@
 
   <section id="p7">
     <div class="head"><span class="num">7</span><h2>Validación</h2></div>
-    <p class="lede">27 comprobaciones sobre el resultado final, todas en verde. Lo interesante no es el número, sino cómo están escritas.</p>
+    <p class="lede">28 comprobaciones sobre el resultado final, todas en verde. Lo interesante no es el número, sino cómo están escritas.</p>
 
     <p>Una validación no comprueba que todo esté perfecto: comprueba que la realidad coincide con lo que se decidió. Quedan 17 edades, 6 nombres y 6 géneros vacíos a propósito, y 112 filas incumplen sus fórmulas también a propósito. Una comprobación que exigiera cero de cualquier cosa se pondría en rojo por hacer lo correcto.</p>
 
@@ -485,11 +485,11 @@
       </table>
     </div>
 
-    <h3 class="sub">Lo que cubren las 27</h3>
+    <h3 class="sub">Lo que cubren las 28</h3>
     <div class="leader"><span>Nada se perdió por el camino (filas, clientes, productos, duplicados)</span><b>5</b></div>
     <div class="leader"><span>Tipos correctos y columna redundante eliminada</span><b>4</b></div>
     <div class="leader"><span>Huecos: solo quedan los justificados</span><b>7</b></div>
-    <div class="leader"><span>Categorías sin variantes ni espacios sobrantes</span><b>2</b></div>
+    <div class="leader"><span>Categorías sin variantes ni espacios sobrantes, y una región por tienda</span><b>3</b></div>
     <div class="leader"><span>Ningún valor imposible (cantidad, descuento, edad, valoración, plazo, fecha)</span><b>6</b></div>
     <div class="leader"><span>Coherencia de los importes en las filas fiables</span><b>3</b></div>
   </section>
@@ -522,7 +522,7 @@
     <div class="leader"><span>Valores imposibles reconstruidos</span><b>13</b></div>
     <div class="leader"><span>Filas marcadas como no fiables</span><b>112 (0,62%)</b></div>
     <div class="leader"><span>Huecos mantenidos a propósito</span><b>19.946</b></div>
-    <div class="leader"><span>Comprobaciones superadas</span><b>27 de 27</b></div>
+    <div class="leader"><span>Comprobaciones superadas</span><b>28 de 28</b></div>
 
     <h3 class="sub">Las tres decisiones que más pesan</h3>
     <p><b>Marcar en lugar de borrar.</b> Las 112 filas dudosas siguen en la tabla porque seis clientes desaparecerían con ellas. Una columna de fiabilidad deja que cada análisis elija, en vez de imponer la elección a todos.</p>

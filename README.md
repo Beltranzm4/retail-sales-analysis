@@ -4,12 +4,29 @@ End-to-end analysis of a retail transactions dataset: data quality audit, cleani
 pipeline, SQL business analytics (DuckDB), customer segmentation and predictive
 modeling.
 
-> **Status:** phases 1 and 2 are complete. The modeling target will be decided after the
-> exploratory analysis in notebook 03, once the data has shown what is worth predicting.
+> **Status:** phases 1 to 3 are complete. The modeling target proposed after the exploratory analysis,
+> repurchase within 12 months, is still to be confirmed.
+
+## Main findings
+
+From [notebooks/03_exploratory_analysis.ipynb](notebooks/03_exploratory_analysis.ipynb):
+
+- **Profitability:** 6.99M net revenue and 1.39M net profit in 2022-2025, a margin of about 20%.
+- **Christmas:** November and December sell about 59% more transactions, but profit is about 12% below
+  the average of the other months.
+- **Discounts:** a transaction has about 2.1 to 2.2 units at every discount level, while the margin
+  falls from 25% to 5%.
+- **Products:** 6 of 28 products give half of the profit, and the two laptops alone give 30%.
+- **2025:** net revenue rose 22%, from more transactions (+14%) and a higher ticket (+7%).
+- **Customers:** about 37-38% of customers with one purchase come back within a year, against 75-78% of
+  those with six or more.
+
+The dataset is synthetic and several of its fields contradict each other, so these findings describe
+this dataset and not a real retailer.
 
 ## Reports
 
-Two visual reports summarise the work done so far, for reading without opening a
+Two visual reports summarise phases 1 and 2, for reading without opening a
 notebook. They are written in Spanish; the notebooks, the code and the decision log are
 in English.
 
@@ -68,7 +85,7 @@ notebook 02 writes the clean dataset to `data/processed/`.
 ## Roadmap
 
 - [x] **1. Data understanding** — structure, data dictionary and full quality audit
-- [x] **2. Data cleaning** — decisions applied, clean dataset written, 27 validation checks passing
-- [ ] **3. Exploratory analysis** — revenue, margin and returns by product, store and region
-- [ ] **4. Customer segmentation** — RFM on transaction frequency and value
-- [ ] **5. Predictive modeling** — target chosen once the analysis justifies one
+- [x] **2. Data cleaning** — decisions applied, clean dataset written, 28 validation checks passing
+- [x] **3. Exploratory analysis** — KPIs, seasonality, products, customers, channels, geography and returns
+- [ ] **4. Customer segmentation** — RFM built from behaviour, not from `Customer_Segment`
+- [ ] **5. Predictive modeling** — proposed target: repurchase within 12 months
